@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEAST AUTHORITY | Exchange Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Syne+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --g: #7cfc00;
+            --g2: #a8ff3e;
+            --bg: #080808;
+            --surface: #0f0f0f;
+            --surface2: #141414;
+            --border: rgba(255,255,255,0.06);
+            --text: #c8c8c8;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor {
+            position: fixed;
+            width: 12px; height: 12px;
+            background: var(--g);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: screen;
+            transition: transform 0.15s;
+        }
+        .cursor-ring {
+            position: fixed;
+            width: 40px; height: 40px;
+            border: 1px solid rgba(124,252,0,0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        a:hover ~ .cursor-ring, button:hover ~ .cursor-ring { transform: scale(2); }
+
+        /* NOISE GRAIN OVERLAY */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        /* AMBIENT GLOW */
+        .ambient {
+            position: fixed;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124,252,0,0.07) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            top: -100px; left: -100px;
+            animation: drift 20s ease-in-out infinite alternate;
+        }
+        .ambient2 {
+            right: -150px; bottom: 0; left: auto; top: auto;
+            animation-delay: -10s;
+            background: radial-gradient(circle, rgba(124,252,0,0.05) 0%, transparent 70%);
+        }
+        @keyframes drift {
+            from { transform: translate(0,0); }
+            to { transform: translate(80px, 60px); }
+        }
+
+        /* TICKER */
+        .ticker {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(8,8,8,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            padding: 14px 0;
+        }
+        .ticker-track {
+            display: inline-flex;
+            gap: 0;
+            animation: ticker 30s linear infinite;
+            white-space: nowrap;
+        }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .tick {
+            font-family: 'Syne Mono';
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #aaa;
+            padding: 0 40px;
+            border-right: 1px solid #222;
+            text-transform: uppercase;
+        }
+        .tick b { color: var(--g); font-weight: 400; text-shadow: 0 0 10px rgba(124,252,0,0.8); }
+
+        /* MAIN LINK */
+        .site-link { text-decoration: none; color: inherit; display: block; }
+
+        /* LAYOUT */
+        .wrap { max-width: 1080px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 2; }
+
+        /* HERO */
+        .hero {
+            padding: 120px 0 100px;
+            text-align: center;
+            position: relative;
+        }
+        .hero-label {
+            display: inline-block;
+            font-family: 'Syne Mono';
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--g);
+            text-transform: uppercase;
+            margin-bottom: 32px;
+            padding: 8px 20px;
+            border: 1px solid rgba(124,252,0,0.4);
+            border-radius: 2px;
+            animation: fadeUp 0.8s ease both;
+            text-shadow: 0 0 12px rgba(124,252,0,0.9);
+            box-shadow: 0 0 20px rgba(124,252,0,0.08), inset 0 0 20px rgba(124,252,0,0.04);
+        }
+        .hero h1 {
+            font-family: 'Syne';
+            font-size: clamp(56px, 10vw, 110px);
+            font-weight: 800;
+            line-height: 0.9;
+            color: var(--white);
+            letter-spacing: -4px;
+            animation: fadeUp 0.8s 0.1s ease both;
+            text-shadow: 0 0 60px rgba(255,255,255,0.08);
+        }
+        .hero h1 .accent {
+            -webkit-text-stroke: 2px var(--g);
+            color: transparent;
+            filter: drop-shadow(0 0 18px rgba(124,252,0,0.6));
+        }
+        .hero-sub {
+            margin-top: 32px;
+            font-size: 16px;
+            color: #bbb;
+            letter-spacing: 1px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+            animation: fadeUp 0.8s 0.2s ease both;
+            line-height: 1.8;
+        }
+        .hero-line {
+            width: 1px;
+            height: 80px;
+            background: linear-gradient(to bottom, var(--g), transparent);
+            margin: 60px auto 0;
+            animation: fadeUp 0.8s 0.3s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* STATS BAR */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 80px;
+            background: var(--surface);
+        }
+        .stat {
+            padding: 36px 30px;
+            border-right: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+        .stat:last-child { border-right: none; }
+        .stat:hover { background: var(--surface2); }
+        .stat::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--g);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .stat:hover::before { transform: scaleX(1); }
+        .stat b {
+            display: block;
+            font-family: 'Syne';
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--g);
+            letter-spacing: -1px;
+            margin-bottom: 6px;
+            text-shadow: 0 0 20px rgba(124,252,0,0.5);
+        }
+        .stat span {
+            font-family: 'Syne Mono';
+            font-size: 10px;
+            color: #aaa;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* MODULES */
+        .module {
+            margin-bottom: 2px;
+            background: var(--surface);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+            transition: border-color 0.4s;
+        }
+        .module:hover { border-color: rgba(124,252,0,0.15); }
+
+        .module-header {
+            padding: 60px 60px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        .module-num {
+            font-family: 'Syne Mono';
+            font-size: 11px;
+            color: var(--g);
+            letter-spacing: 3px;
+            padding-top: 8px;
+            text-shadow: 0 0 10px rgba(124,252,0,0.7);
+        }
+        .module h2 {
+            font-family: 'Syne';
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+        .module h2 em {
+            font-style: normal;
+            color: var(--g);
+            text-shadow: 0 0 20px rgba(124,252,0,0.4);
+        }
+
+        .module-body { padding: 0 60px 60px; }
+        .module-desc {
+            font-size: 15px;
+            color: #ccc;
+            line-height: 1.9;
+            margin-bottom: 50px;
+            font-weight: 300;
+            max-width: 680px;
+        }
+        .module-desc b { color: var(--g); font-weight: 500; text-shadow: 0 0 8px rgba(124,252,0,0.4); }
+
+        /* EXCHANGE TABLE */
+        .ex-table { width: 100%; border-collapse: collapse; margin-bottom: 50px; }
+        .ex-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+        .ex-table tbody tr:hover { background: var(--surface2); }
+        .ex-table td {
+            padding: 20px 0;
+            font-family: 'Syne Mono';
+            font-size: 13px;
+        }
+        .ex-table td:first-child { color: #fff; width: 60%; }
+        .ex-table td:nth-child(2) { color: #999; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+        .ex-table td:last-child { text-align: right; }
+        .pill {
+            display: inline-block;
+            padding: 5px 14px;
+            background: rgba(124,252,0,0.1);
+            border: 1px solid rgba(124,252,0,0.5);
+            color: var(--g);
+            font-family: 'Syne Mono';
+            font-size: 10px;
+            letter-spacing: 2px;
+            border-radius: 2px;
+            text-shadow: 0 0 8px rgba(124,252,0,0.7);
+            box-shadow: 0 0 12px rgba(124,252,0,0.1);
+        }
+
+        /* PROFIT GRID */
+        .profit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            margin-bottom: 50px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .pg-item {
+            background: var(--surface2);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+        .pg-item:hover { background: #1a1a1a; }
+        .pg-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 100%, rgba(124,252,0,0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .pg-item:hover::after { opacity: 1; }
+        .pg-val {
+            font-family: 'Syne';
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -2px;
+            display: block;
+            margin-bottom: 8px;
+            text-shadow: 0 0 30px rgba(255,255,255,0.15);
+        }
+        .pg-val span { color: var(--g); text-shadow: 0 0 16px rgba(124,252,0,0.6); }
+        .pg-label {
+            font-family: 'Syne Mono';
+            font-size: 10px;
+            color: #888;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* REWARD TABLE */
+        .reward-table { width: 100%; border-collapse: collapse; margin-bottom: 50px; }
+        .reward-table tr { border-bottom: 1px solid var(--border); }
+        .reward-table tr:last-child { border-bottom: none; }
+        .reward-table td {
+            padding: 22px 0;
+            font-size: 14px;
+        }
+        .reward-table td:first-child { color: #ccc; font-weight: 300; }
+        .reward-table td:nth-child(2) {
+            color: var(--g);
+            font-family: 'Syne';
+            font-weight: 800;
+            font-size: 20px;
+            text-align: center;
+            text-shadow: 0 0 14px rgba(124,252,0,0.5);
+        }
+        .reward-table td:last-child {
+            text-align: right;
+            font-family: 'Syne Mono';
+            font-size: 11px;
+            color: #888;
+            letter-spacing: 2px;
+        }
+
+        /* CTA BUTTONS */
+        .cta-primary {
+            display: block;
+            width: 100%;
+            background: var(--g);
+            color: #000;
+            padding: 28px 40px;
+            font-family: 'Syne';
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: filter 0.3s, box-shadow 0.3s;
+            box-shadow: 0 0 30px rgba(124,252,0,0.22), 0 0 60px rgba(124,252,0,0.08);
+        }
+        .cta-primary:hover { filter: brightness(1.15); box-shadow: 0 0 45px rgba(124,252,0,0.38), 0 0 90px rgba(124,252,0,0.15); }
+
+        .cta-outline {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        .cta-outline:hover { border-color: rgba(124,252,0,0.5); color: var(--g); background: rgba(124,252,0,0.06); filter: none; text-shadow: 0 0 10px rgba(124,252,0,0.4); }
+
+        /* DIVIDER MODULE */
+        .module-gap { height: 2px; background: var(--bg); }
+
+        /* FIXED BAR */
+        .fixed-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: rgba(8,8,8,0.96);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 24px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .fixed-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .live-dot {
+            width: 8px; height: 8px;
+            background: var(--g);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--g);
+            animation: blink 2s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; } 50% { opacity: 0.2; }
+        }
+        .live-text {
+            font-family: 'Syne Mono';
+            font-size: 11px;
+            color: #aaa;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .fixed-bar-right { display: flex; gap: 12px; }
+        .btn-sm {
+            padding: 14px 32px;
+            font-family: 'Syne';
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .btn-sm-green { background: var(--g); color: #000; box-shadow: 0 0 20px rgba(124,252,0,0.25); }
+        .btn-sm-green:hover { filter: brightness(1.15); box-shadow: 0 0 30px rgba(124,252,0,0.45); }
+        .btn-sm-white { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+        .btn-sm-white:hover { border-color: rgba(124,252,0,0.5); color: var(--g); text-shadow: 0 0 10px rgba(124,252,0,0.5); }
+
+        /* FOOTER SPACE */
+        .footer-pad { height: 100px; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--g); }
+
+        /* BANNER SECTION */
+        .banner-wrap {
+            text-align: center;
+            padding: 60px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 2px;
+        }
+
+        /* HORIZONTAL LINE ACCENT */
+        .h-rule {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 0;
+        }
+
+        /* MODULE ACCENT LINE */
+        .module::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, var(--g), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .module:hover::before { opacity: 1; }
+
+        /* LIVE EXCHANGE MONITOR */
+        .filter-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+        .filt {
+            background: transparent; border: 1px solid #222; color: #666;
+            font-family: 'Syne Mono'; font-size: 10px; letter-spacing: 2px;
+            text-transform: uppercase; padding: 7px 16px; cursor: pointer;
+            border-radius: 2px; transition: all 0.2s;
+        }
+        .filt:hover { border-color: rgba(124,252,0,0.4); color: #ccc; }
+        .filt.active { background: rgba(124,252,0,0.1); border-color: rgba(124,252,0,0.5); color: var(--g); text-shadow: 0 0 8px rgba(124,252,0,0.5); }
+        .live-badge { margin-left: auto; display: flex; align-items: center; gap: 7px; font-family: 'Syne Mono'; font-size: 10px; letter-spacing: 3px; color: var(--g); text-shadow: 0 0 8px rgba(124,252,0,0.6); }
+        .lv-head { display: grid; grid-template-columns: 1.6fr 1.4fr 1.4fr 1.2fr 0.9fr; padding: 10px 16px; font-family: 'Syne Mono'; font-size: 9px; letter-spacing: 2px; color: #333; text-transform: uppercase; border-bottom: 1px solid #1a1a1a; margin-bottom: 4px; }
+        .lv-outer {
+            height: 450px;
+            overflow: hidden;
+            position: relative;
+        }
+        .lv-outer::before, .lv-outer::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0;
+            height: 60px;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .lv-outer::before { top: 0; background: linear-gradient(to bottom, var(--surface), transparent); }
+        .lv-outer::after  { bottom: 0; background: linear-gradient(to top, var(--surface), transparent); }
+        .lv-track {
+            display: flex;
+            flex-direction: column;
+            animation: scrollUp var(--scroll-dur, 40s) linear infinite;
+        }
+        .lv-track:hover { animation-play-state: paused; }
+        @keyframes scrollUp {
+            0%   { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+        .lv-row { display: grid; grid-template-columns: 1.6fr 1.4fr 1.4fr 1.2fr 0.9fr; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); align-items: center; transition: background 0.2s; cursor: pointer; border-radius: 2px; }
+        .lv-row.new-row { animation: rowIn 0.5s ease both; }
+        @keyframes rowIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        .lv-row:hover { background: rgba(124,252,0,0.04); }
+        .lv-name { font-family: 'Syne'; font-size: 13px; font-weight: 700; color: #fff; }
+        .lv-from { font-family: 'Syne Mono'; font-size: 12px; color: #bbb; }
+        .lv-to { font-family: 'Syne Mono'; font-size: 12px; color: var(--g); text-shadow: 0 0 8px rgba(124,252,0,0.4); }
+        .lv-reserve { font-family: 'Syne Mono'; font-size: 11px; color: #555; }
+        .lv-tag { font-family: 'Syne Mono'; font-size: 9px; letter-spacing: 1px; padding: 4px 8px; border-radius: 2px; text-align: center; justify-self: end; }
+        .tag-usdt { background: rgba(38,161,123,0.12); color: #26a17b; border: 1px solid rgba(38,161,123,0.25); }
+        .tag-btc  { background: rgba(247,147,26,0.12); color: #f7931a; border: 1px solid rgba(247,147,26,0.25); }
+        .tag-eur  { background: rgba(100,160,255,0.12); color: #64a0ff; border: 1px solid rgba(100,160,255,0.25); }
+        .tag-usd  { background: rgba(124,252,0,0.1); color: var(--g); border: 1px solid rgba(124,252,0,0.25); }
+        .tag-other{ background: rgba(180,180,180,0.08); color: #888; border: 1px solid rgba(180,180,180,0.15); }
+        .text-right { text-align: right; }
+
+        /* POPULAR INDICATORS SECTION */
+        .popular-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin: 40px 0 30px;
+        }
+        .popular-card {
+            background: rgba(20,20,20,0.7);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            font-family: 'Syne Mono';
+            font-size: 12px;
+        }
+        .popular-card:hover {
+            border-color: rgba(124,252,0,0.4);
+            background: rgba(124,252,0,0.05);
+            transform: translateX(5px);
+        }
+        .popular-pair {
+            color: #fff;
+        }
+        .popular-percent {
+            color: var(--g);
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(124,252,0,0.4);
+        }
+        .section-title {
+            font-family: 'Syne';
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: var(--g);
+            margin: 20px 0 20px;
+            text-transform: uppercase;
+            border-left: 3px solid var(--g);
+            padding-left: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .wrap { padding: 0 20px; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .profit-grid { grid-template-columns: 1fr; }
+            .module-header { padding: 40px 30px 0; }
+            .module-body { padding: 0 30px 40px; }
+            .fixed-bar { flex-direction: column; padding: 16px 20px; }
+            .hero { padding: 80px 0 60px; }
+            .lv-head { display: none; }
+            .lv-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<div class="ambient"></div>
+<div class="ambient2 ambient"></div>
+
+<!-- TICKER -->
+<div class="ticker">
+    <div class="ticker-track">
+        <div class="tick">Monitoring: <b>Active</b></div>
+        <div class="tick">BTC → USD <b>▲ 4.2%</b></div>
+        <div class="tick">Exchange nodi: <b>312</b></div>
+        <div class="tick">AML Protocol: <b>Online</b></div>
+        <div class="tick">Liquidità: <b>Ottimale</b></div>
+        <div class="tick">ETH → EUR <b>▲ 2.8%</b></div>
+        <div class="tick">SOL → USDT <b>▲ 6.1%</b></div>
+        <div class="tick">Revenue Share: <b>30%</b></div>
+        <div class="tick">Monitoring: <b>Active</b></div>
+        <div class="tick">BTC → USD <b>▲ 4.2%</b></div>
+        <div class="tick">Exchange nodi: <b>312</b></div>
+        <div class="tick">AML Protocol: <b>Online</b></div>
+        <div class="tick">Liquidità: <b>Ottimale</b></div>
+        <div class="tick">ETH → EUR <b>▲ 2.8%</b></div>
+        <div class="tick">SOL → USDT <b>▲ 6.1%</b></div>
+        <div class="tick">Revenue Share: <b>30%</b></div>
+    </div>
+</div>
+
+<a href="https://www.bestchange.com/?p=1339914" class="site-link">
+    <div class="wrap">
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-label">Quantum Data Exchange Node</div>
+            <h1>BEAST<br><span class="accent">AUTHORITY</span></h1>
+            <p class="hero-sub">Sistema di monitoraggio globale per l'analisi dei tassi di cambio in tempo reale. 312 exchange. Zero latenza.</p>
+            <div class="hero-line"></div>
+        </section>
+
+        <!-- STATS -->
+        <div class="stats-bar">
+            <div class="stat"><b>312</b><span>Exchange Monitorati</span></div>
+            <div class="stat"><b>0ms</b><span>Latenza Sistema</span></div>
+            <div class="stat"><b>30%</b><span>Revenue Share</span></div>
+            <div class="stat"><b>24/7</b><span>Uptime Garantito</span></div>
+        </div>
+
+        <!-- MODULE 01 — LIVE EXCHANGE MONITOR -->
+        <div class="module" id="exchange-module">
+            <div class="module-header">
+                <div class="module-num">01 —</div>
+                <h2>Infrastruttura di<br><em>Analisi Globale</em></h2>
+            </div>
+            <div class="module-body">
+                <p class="module-desc">
+                    Il sistema Beast Authority opera in simbiosi con <b>BestChange</b>, la risorsa più autorevole a livello mondiale per l'analisi dei tassi di cambio. Questo terminale scansiona istantaneamente oltre <b>300 exchange digitali certificati</b>, aggregando riserve di liquidità e tassi operativi in tempo reale. Protocolli di verifica <b>Anti-Money Laundering (AML)</b> di ultima generazione.
+                </p>
+
+                <!-- FILTER BAR -->
+                <div class="filter-bar">
+                    <button class="filt active" data-filter="all">Tutti</button>
+                    <button class="filt" data-filter="usdt">USDT</button>
+                    <button class="filt" data-filter="btc">BTC</button>
+                    <button class="filt" data-filter="eur">EUR</button>
+                    <button class="filt" data-filter="usd">USD</button>
+                    <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+                </div>
+
+                <!-- TABLE HEADER -->
+                <div class="lv-head">
+                    <span>EXCHANGE</span>
+                    <span>DAI</span>
+                    <span>OTTIENI</span>
+                    <span class="hide-sm">RISERVA</span>
+                    <span class="text-right">VALUTA</span>
+                </div>
+
+                <!-- SMOOTH INFINITE SCROLL TABLE -->
+                <div class="lv-outer">
+                    <div class="lv-track" id="lv-track"></div>
+                </div>
+
+                <div class="cta-primary" style="margin-top:40px;">Accedi al Terminale di Cambio</div>
+            </div>
+        </div>
+
+        <!-- INDICATORI POPOLARI - CENTRO (con i nuovi dati percentuali) -->
+        <div class="module" style="margin-top:2px;">
+            <div class="module-header">
+                <div class="module-num">★ —</div>
+                <h2>Indicazioni <em>Popolari</em></h2>
+            </div>
+            <div class="module-body">
+                <p class="module-desc">Coppie di cambio con maggiore volatilità e domanda sulla rete. Dati in tempo reale aggregati dai nodi BestChange.</p>
+                <div class="popular-grid" id="popularGrid"></div>
+            </div>
+        </div>
+
+        <div class="module-gap"></div>
+
+        <!-- MODULE 02 -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-num">02 —</div>
+                <h2>Protocollo di<br><em>Rendita Partner</em></h2>
+            </div>
+            <div class="module-body">
+                <p class="module-desc">
+                    Attraverso il Programma Partner di BestChange, ogni operatore trasforma il proprio traffico in un nodo di generazione asset. Il protocollo riconosce premi monetari per ogni fase dell'interazione utente, più una <b>Revenue Share del 30%</b> su tutti i profitti AML della rete.
+                </p>
+
+                <table class="reward-table">
+                    <tr><td>Sincronizzazione Unica (visita)</td><td>$0.10</td><td>ISTANTANEO</td></tr>
+                    <tr><td>Retention Reward dopo 120 giorni</td><td>$1.05</td><td>PERIODICO</td></tr>
+                    <tr><td>Revenue Share AML rete</td><td>30%</td><td>PERENNE</td></tr>
+                    <tr><td>Bonus Sub-Partner</td><td>10%</td><td>AUTOMATICO</td></tr>
+                </table>
+
+                <div class="profit-grid">
+                    <div class="pg-item"><span class="pg-val"><span>$</span>50+</span><span class="pg-label">10 nodi attivi</span></div>
+                    <div class="pg-item"><span class="pg-val"><span>$</span>500+</span><span class="pg-label">100 nodi attivi</span></div>
+                    <div class="pg-item"><span class="pg-val"><span>$</span>5K+</span><span class="pg-label">1000 nodi attivi</span></div>
+                </div>
+
+                <div class="cta-primary cta-outline">Sblocca il Tuo Nodo Profitto</div>
+            </div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="banner-wrap" style="margin-top: 2px;">
+            <script type="text/javascript" src="https://www.bestchange.com/js/banner.php?p=1339914"></script>
+        </div>
+
+        <div class="footer-pad"></div>
+    </div>
+</a>
+
+<!-- FIXED BAR -->
+<div class="fixed-bar">
+    <div class="fixed-bar-left">
+        <div class="live-dot"></div>
+        <span class="live-text">Sistema attivo — 312 exchange in monitoring</span>
+    </div>
+    <div class="fixed-bar-right">
+        <a href="https://www.bestchange.com/?p=1339914" class="btn-sm btn-sm-green">Sincronizza</a>
+        <a href="https://www.bestchange.com/?p=1339914" class="btn-sm btn-sm-white">Attiva Nodo</a>
+    </div>
+</div>
+
+<script>
+    // Custom cursor
+    const cur = document.getElementById('cur');
+    const ring = document.getElementById('ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = (mx - 6) + 'px'; cur.style.top = (my - 6) + 'px'; });
+    function animRing() { rx += (mx - rx - 20) * 0.12; ry += (my - ry - 20) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animRing); }
+    animRing();
+
+    // Fade in modules
+    const mods = document.querySelectorAll('.module, .stats-bar, .banner-wrap');
+    const obs = new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting){ e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; } }); }, { threshold: 0.05 });
+    mods.forEach(m => { m.style.opacity = '0'; m.style.transform = 'translateY(20px)'; m.style.transition = 'opacity 0.6s ease, transform 0.6s ease'; obs.observe(m); });
+
+    // --- NUOVI DATI EXCHANGE AGGIORNATI (28 entry con i dati della tabella estesa) ---
+    const EXCHANGES = [
+        { name:'Top-Exchange',   from:'1 USDT TRC20',        to:'1.01 USD MoneyGo',        reserve:'647.626',      cat:'usdt' },
+        { name:'MafinCash',      from:'1 USDT TRC20',        to:'477.87 KZT KaspiBank',    reserve:'98.300.000',   cat:'usdt' },
+        { name:'BitFm',          from:'1 USDT TRC20',        to:'6.90 CNY Alipay',         reserve:'2.675.839',    cat:'usdt' },
+        { name:'Clean-Exchange', from:'1 USDT TRC20',        to:'1.02 USD Cash',           reserve:'1.203.110',    cat:'usd'  },
+        { name:'ExchangeMafia',  from:'1 USDT TRC20',        to:'44.00 UAH Card',          reserve:'1.000.000',    cat:'usdt' },
+        { name:'ExWallets',      from:'1.07 USD PayPal',     to:'1 USDT TRC20',            reserve:'10.000',       cat:'usd'  },
+        { name:'Revbit',         from:'68 976.1950 USDT TRC20', to:'1 BTC',                reserve:'73',            cat:'btc'  },
+        { name:'Payex24',        from:'1.0178 USDT TRC20',   to:'1 USD Card',              reserve:'132.288',      cat:'usd'  },
+        { name:'Crypcie',        from:'1.1341 USDT TRC20',   to:'1 EUR Cash',              reserve:'764.530',      cat:'eur'  },
+        { name:'TheGrail',       from:'1 XMR',               to:'333.2552 USDT TRC20',     reserve:'1.000.000',    cat:'usdt' },
+        { name:'CoinBlinker',    from:'1 EUR Cash',          to:'1.1540 USDT ERC20',       reserve:'4.363.555',    cat:'eur'  },
+        { name:'Crypcie',        from:'1 USDT TRC20',        to:'1.02 USD PayPal',         reserve:'5.861',        cat:'usd'  },
+        { name:'CoinDrop',       from:'1 USD Cash',          to:'1 USDT TRC20',            reserve:'510.000',      cat:'usdt' },
+        { name:'SwapGate',       from:'330.2944 USDT TRC20', to:'1 XMR',                   reserve:'12.952',       cat:'usdt' },
+        { name:'HD-Change',      from:'1 USDT BEP20',        to:'1.01 USD MoneyGo',        reserve:'26.391',       cat:'usdt' },
+        { name:'Bitsz',          from:'1 USDT TRC20',        to:'3.2216 TRX',              reserve:'23.478.418',   cat:'usdt' },
+        { name:'Ru-Bas',         from:'1 BTC',               to:'69 474.9504 USDT TRC20',  reserve:'496.718',      cat:'btc'  },
+        { name:'ExchangeMafia',  from:'1.03 USD Card',       to:'1 USDT TRC20',            reserve:'100.000',      cat:'usd'  },
+        { name:'NordChange',     from:'1 EUR Cash',          to:'1.1540 USDT TRC20',       reserve:'452.728',      cat:'eur'  },
+        { name:'Monease',        from:'1.1539 USDT TRC20',   to:'1 EUR Card',              reserve:'1.500.000',    cat:'eur'  },
+        { name:'Bitsz',          from:'1 USDT TRC20',        to:'3.2216 TRX',              reserve:'23.478.418',   cat:'usdt' },
+        { name:'Ru-Bas',         from:'1 BTC',               to:'69 474.95 USDT TRC20',    reserve:'496.718',      cat:'btc'  },
+        { name:'ExchangeMafia',  from:'1.03 USD Card',       to:'1 USDT TRC20',            reserve:'100.000',      cat:'usd'  },
+        { name:'NordChange',     from:'1 EUR Cash',          to:'1.1540 USDT TRC20',       reserve:'452.728',      cat:'eur'  },
+        { name:'Monease',        from:'1.1539 USDT TRC20',   to:'1 EUR Card',              reserve:'1.500.000',    cat:'eur'  },
+        { name:'WestChange',     from:'329.0698 USDT TRC20', to:'1 XMR',                   reserve:'3.065',        cat:'usdt' },
+        { name:'Clean-Exchange', from:'1.1338 USDT TRC20',   to:'1 EUR Cash',              reserve:'1.393.871',    cat:'eur'  },
+        { name:'BroExchange',    from:'1 XMR',               to:'331.2663 USDT TRC20',     reserve:'15.000.000',   cat:'usdt' }
+    ];
+
+    // Indicatori Popolari (dati forniti)
+    const POPULAR_DATA = [
+        { pair: "Tether TRC20 → MoneyGo USD", percent: "2.83%" },
+        { pair: "Tether TRC20 → Kaspi Bank KZT", percent: "1.69%" },
+        { pair: "Tether TRC20 → Alipay CNY", percent: "1.43%" },
+        { pair: "Tether TRC20 → Cash USD", percent: "1.29%" },
+        { pair: "Tether TRC20 → Bank card UAH", percent: "1.14%" },
+        { pair: "PayPal USD → Tether TRC20", percent: "1.08%" },
+        { pair: "Tether TRC20 → Bitcoin", percent: "1.06%" },
+        { pair: "Tether TRC20 → Bank card USD", percent: "1.06%" },
+        { pair: "Tether TRC20 → Cash EUR", percent: "0.87%" },
+        { pair: "Monero → Tether TRC20", percent: "0.84%" },
+        { pair: "Cash EUR → Tether ERC20", percent: "0.84%" },
+        { pair: "Tether TRC20 → PayPal USD", percent: "0.82%" },
+        { pair: "Cash USD → Tether TRC20", percent: "0.80%" },
+        { pair: "Tether TRC20 → Monero", percent: "0.74%" },
+        { pair: "Tether BEP20 → MoneyGo USD", percent: "0.68%" },
+        { pair: "Tether TRC20 → TRON", percent: "0.63%" },
+        { pair: "Bitcoin → Tether TRC20", percent: "0.57%" },
+        { pair: "Bank card USD → Tether TRC20", percent: "0.57%" },
+        { pair: "Cash EUR → Tether TRC20", percent: "0.57%" },
+        { pair: "Tether TRC20 → Bank card EUR", percent: "0.55%" }
+    ];
+
+    function tagClass(cat) { return { usdt:'tag-usdt', btc:'tag-btc', eur:'tag-eur', usd:'tag-usd' }[cat] || 'tag-other'; }
+    function tagLabel(cat) { return { usdt:'USDT', btc:'BTC', eur:'EUR', usd:'USD' }[cat] || cat.toUpperCase(); }
+
+    let activeFilter = 'all';
+    let pointer = 0;
+    const VISIBLE = 9;
+    const lv = document.getElementById('lv-track');
+
+    function filteredData() { return activeFilter === 'all' ? EXCHANGES : EXCHANGES.filter(r => r.cat === activeFilter); }
+
+    function buildRow(d, delay=0) {
+        const row = document.createElement('div'); row.className = 'lv-row new-row'; row.style.animationDelay = delay + 'ms';
+        row.innerHTML = `<span class="lv-name">${d.name}</span><span class="lv-from">${d.from}</span><span class="lv-to">${d.to}</span><span class="lv-reserve">${d.reserve}</span><span class="lv-tag ${tagClass(d.cat)}">${tagLabel(d.cat)}</span>`;
+        return row;
+    }
+
+    function renderTable(data) {
+        lv.innerHTML = '';
+        const slice = data.slice(pointer, pointer + VISIBLE);
+        slice.forEach((d, i) => lv.appendChild(buildRow(d, i * 40)));
+    }
+
+    function cycleRows() {
+        const data = filteredData();
+        if (!data.length) return;
+        const first = lv.querySelector('.lv-row');
+        if (first) { first.style.transition = 'opacity 0.4s, transform 0.4s'; first.style.opacity = '0'; first.style.transform = 'translateX(-20px)'; setTimeout(() => first.remove(), 400); }
+        pointer = (pointer + 1) % data.length;
+        const next = data[(pointer + VISIBLE - 1) % data.length];
+        setTimeout(() => lv.appendChild(buildRow(next)), 450);
+    }
+
+    renderTable(filteredData());
+    setInterval(cycleRows, 2200);
+
+    document.querySelectorAll('.filt').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filt').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            pointer = 0;
+            renderTable(filteredData());
+        });
+    });
+
+    // Render Indicatori Popolari
+    const popularGrid = document.getElementById('popularGrid');
+    if(popularGrid) {
+        POPULAR_DATA.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'popular-card';
+            card.innerHTML = `<span class="popular-pair">${item.pair}</span><span class="popular-percent">${item.percent}</span>`;
+            popularGrid.appendChild(card);
+        });
+    }
+</script>
+</body>
+</html>
